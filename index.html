@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>试药软甲 · 免费虚拟试药可视化平台</title>
+<style>
+:root{
+  --bg:#070B14; --bg2:#0B1220; --card:#0F1829; --card2:#131E33;
+  --line:#1E2C47; --line2:#2A3B5C;
+  --txt:#E8EEF9; --sub:#8FA2C0; --dim:#5E7191;
+  --cyan:#00D4FF; --cyan-d:#0A7C96;
+  --green:#00E5A0; --amber:#FFB020; --red:#FF5C78; --purple:#A78BFA;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(1200px 600px at 15% -10%,#0E2033 0%,transparent 60%),
+             radial-gradient(900px 500px at 95% 0%,#101A30 0%,transparent 55%),var(--bg);
+  color:var(--txt);font-size:13px;line-height:1.5;overflow:hidden;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(to bottom,#000,transparent 75%)}
+
+.app{height:100%;display:flex;flex-direction:column;position:relative;z-index:1}
+
+/* ---------- header ---------- */
+header{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:12px 22px;
+  border-bottom:1px solid var(--line);background:rgba(7,11,20,.72);backdrop-filter:blur(10px)}
+.shield{width:34px;height:38px;flex:0 0 auto}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:.5px}
+.brand h1 span{color:var(--cyan)}
+.brand p{font-size:11px;color:var(--sub);margin-top:1px}
+.chips{display:flex;gap:8px;margin-left:14px;flex-wrap:wrap}
+.chip{font-size:11px;color:var(--sub);border:1px solid var(--line2);border-radius:20px;padding:3px 10px;white-space:nowrap}
+.chip b{color:var(--cyan);font-weight:500}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.badge{font-size:11px;color:var(--green);border:1px solid rgba(0,229,160,.35);background:rgba(0,229,160,.07);padding:4px 10px;border-radius:6px}
+.gh{font-size:11px;color:var(--dim);border:1px solid var(--line);padding:4px 10px;border-radius:6px}
+
+/* ---------- layout ---------- */
+main{flex:1;display:grid;grid-template-columns:262px minmax(420px,1fr) 348px;gap:12px;padding:12px;min-height:0}
+.panel{background:linear-gradient(180deg,var(--card),#0D1524);border:1px solid var(--line);border-radius:14px;
+  padding:16px;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px}
+.ptitle{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--txt);margin-bottom:14px}
+.ptitle i{width:3px;height:13px;border-radius:2px;background:var(--cyan);display:block;box-shadow:0 0 10px var(--cyan)}
+.ptitle small{margin-left:auto;color:var(--dim);font-weight:400;letter-spacing:0}
+
+/* ---------- controls ---------- */
+.fgroup{margin-bottom:14px}
+.fgroup>label{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-bottom:6px}
+.fgroup>label em{font-style:normal;color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=text],input[type=number],select{width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);
+  border-radius:8px;padding:7px 10px;font-size:12px;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,212,255,.1)}
+input[type=range]{width:100%;accent-color:var(--cyan);height:4px;cursor:pointer}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:var(--bg2);border:1px solid var(--line2);color:var(--sub);border-radius:8px;padding:7px 0;
+  font-size:12px;cursor:pointer;font-family:inherit;transition:.18s}
+.seg button.on{background:rgba(0,212,255,.1);border-color:var(--cyan);color:var(--cyan)}
+.pops{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pop{background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:8px 9px;cursor:pointer;transition:.18s}
+.pop:hover{border-color:var(--line2)}
+.pop.on{background:rgba(0,212,255,.08);border-color:var(--cyan)}
+.pop b{display:block;font-size:12px;color:var(--txt);font-weight:600}
+.pop.on b{color:var(--cyan)}
+.pop span{font-size:10px;color:var(--dim)}
+.check{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub);cursor:pointer;padding:4px 0}
+.check input{accent-color:var(--cyan);width:14px;height:14px}
+.run{width:100%;margin-top:4px;background:linear-gradient(100deg,#00A8CC,var(--cyan));color:#04121A;border:0;
+  border-radius:9px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;
+  box-shadow:0 6px 20px rgba(0,212,255,.18);transition:.2s;font-family:inherit}
+.run:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.run:active{transform:none}
+.note{font-size:10px;color:var(--dim);line-height:1.6;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+
+/* ---------- center ---------- */
+.visual{display:flex;flex-direction:column;align-items:center}
+.vhead{width:100%;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.vhead h2{font-size:14px;font-weight:600}
+.vhead p{font-size:10px;color:var(--dim);margin-top:3px}
+.live{font-size:10px;color:var(--green);display:flex;align-items:center;gap:5px}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:bp 1.6s infinite}
+@keyframes bp{50%{opacity:.25}}
+.bodywrap{position:relative;flex:1;width:100%;min-height:300px;display:flex;justify-content:center;align-items:center}
+#bodySvg{height:100%;max-height:560px;width:auto;overflow:visible}
+.organ-hit{cursor:pointer}
+.organ-label{font-size:9px;fill:var(--sub);font-family:inherit;pointer-events:none}
+.organ-val{font-size:8px;fill:var(--dim);font-family:inherit;pointer-events:none}
+.ring{fill:none;stroke:var(--cyan);stroke-width:1;opacity:.18}
+.vfoot{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.micro{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.micro span{font-size:9px;color:var(--dim);display:block;letter-spacing:.4px}
+.micro b{font-size:14px;font-variant-numeric:tabular-nums;font-weight:600}
+.micro b.c{color:var(--cyan)}
+
+/* ---------- results ---------- */
+.sec{margin-bottom:18px}
+.sec h3{font-size:11px;color:var(--sub);letter-spacing:.6px;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.sec h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kpi span{font-size:10px;color:var(--dim);display:block}
+.kpi b{font-size:17px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--cyan)}
+.kpi b small{font-size:10px;color:var(--sub);font-weight:400;margin-left:2px}
+svg.chart{width:100%;height:auto;display:block;background:var(--bg2);border:1px solid var(--line);border-radius:9px}
+.axis{font-size:8px;fill:var(--dim);font-family:inherit}
+.grid{stroke:var(--line);stroke-width:.6;stroke-dasharray:3 3}
+.orow{display:grid;grid-template-columns:42px 1fr 38px;gap:8px;align-items:center;margin:7px 0;font-size:10px}
+.orow span:first-child{color:var(--sub)}
+.orow span:last-child{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;transition:width .5s ease}
+.tox{display:flex;align-items:center;gap:9px;margin:9px 0}
+.tox .nm{width:62px;font-size:10px;color:var(--sub);flex:0 0 auto}
+.tox .bar{flex:1;height:7px}
+.tox .lv{width:30px;text-align:right;font-size:10px;font-weight:600;flex:0 0 auto}
+.adme{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.adme div{font-size:10px;color:var(--sub)}
+.adme div em{font-style:normal;float:right;color:var(--txt);font-variant-numeric:tabular-nums}
+.adme .na em{color:var(--dim)}
+.disc{font-size:10px;color:var(--dim);line-height:1.65;background:rgba(255,176,32,.05);border:1px solid rgba(255,176,32,.2);
+  border-radius:8px;padding:9px 10px}
+.disc b{color:var(--amber);font-weight:600}
+
+/* ---------- footer ---------- */
+footer{flex:0 0 auto;display:flex;gap:20px;align-items:center;padding:7px 22px;border-top:1px solid var(--line);
+  font-size:10px;color:var(--dim);background:rgba(7,11,20,.7)}
+footer b{color:var(--sub);font-weight:500}
+footer .right{margin-left:auto}
+
+@media(max-width:1100px){
+  body{overflow:auto}.app{height:auto;min-height:100%}
+  main{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .panel{overflow:visible}.bodywrap{height:460px}
+  .chips{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <svg class="shield" viewBox="0 0 40 46" fill="none">
+    <path d="M20 2 37 8v14c0 10-7 17-17 22C10 39 3 32 3 22V8L20 2Z" stroke="#00D4FF" stroke-width="1.6" fill="rgba(0,212,255,.06)"/>
+    <path d="M12 23h5l3-7 4 14 3-7h3" stroke="#00D4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="brand">
+    <h1>试药<span>软甲</span> <small style="font-size:10px;color:#5E7191;font-weight:400">Virtual Trial Armor</small></h1>
+    <p>免费开源 · 给 PBPK 计算内核套一层可视化外壳</p>
+  </div>
+  <div class="chips">
+    <span class="chip"><b>3D</b> 人体可视化</span>
+    <span class="chip"><b>毒性</b> PD 图层</span>
+    <span class="chip"><b>个体</b> 变异建模</span>
+    <span class="chip"><b>零门槛</b> 交互</span>
+  </div>
+  <div class="header-right">
+    <span class="badge">● 原型 v0.1 · 免费</span>
+    <span class="gh">底层参考 PK-Sim / OSP</span>
+  </div>
+</header>
+
+<main>
+<!-- ============ LEFT ============ -->
+<aside class="panel">
+  <div class="ptitle"><i></i>模拟参数<small>INPUT</small></div>
+
+  <div class="fgroup">
+    <label>化合物名称</label>
+    <input type="text" id="drugName" value="Compounds-X" maxlength="22">
+  </div>
+  <div class="fgroup">
+    <label>给药剂量 <em id="doseV">100 mg</em></label>
+    <input type="range" id="dose" min="10" max="1000" step="10" value="100">
+  </div>
+  <div class="fgroup">
+    <label>给药途径</label>
+    <div class="seg" id="route">
+      <button class="on" data-v="oral">口服</button>
+      <button data-v="iv">静脉推注</button>
+    </div>
+  </div>
+  <div class="fgroup" id="bioWrap">
+    <label>口服生物利用度 F <em id="bioV">80%</em></label>
+    <input type="range" id="bio" min="10" max="100" step="5" value="80">
+  </div>
+  <div class="fgroup">
+    <label>血浆半衰期 t½ <em id="thV">6.0 h</em></label>
+    <input type="range" id="th" min="1" max="48" step="0.5" value="6">
+  </div>
+  <div class="fgroup">
+    <label>表观分布容积 Vd <em id="vdV">40 L</em></label>
+    <input type="range" id="vd" min="5" max="200" step="5" value="40">
+  </div>
+  <div class="fgroup">
+    <label>人群 / 特殊人群</label>
+    <div class="pops" id="pops">
+      <div class="pop on" data-v="healthy"><b>健康成人</b><span>基准生理参数</span></div>
+      <div class="pop" data-v="elderly"><b>老年人</b><span>清除率 ↓28%</span></div>
+      <div class="pop" data-v="renal"><b>肾损伤</b><span>清除率 ↓44%</span></div>
+      <div class="pop" data-v="pediatric"><b>儿童</b><span>按体重折算</span></div>
+    </div>
+  </div>
+  <div class="fgroup">
+    <label>个体间变异 CV <em id="cvV">25%</em></label>
+    <input type="range" id="cv" min="0" max="60" step="5" value="25">
+  </div>
+  <label class="check"><input type="checkbox" id="herg"> 化合物带 hERG 风险 flag（QT 敏感性 ×2.5）</label>
+  <button class="run" id="run">▶ 运行虚拟试药</button>
+  <div class="note">
+    模型：一级吸收 + 一线消除 Bateman 方程（教学演示级），器官分布按组织权重分配。不替代 PK-Sim / MoBi 的真实 PBPK 计算与监管申报。
+  </div>
+</aside>
+
+<!-- ============ CENTER ============ -->
+<section class="panel visual">
+  <div class="vhead">
+    <div>
+      <h2 id="vtitle">Compounds-X · 器官药物浓度分布</h2>
+      <p id="vsub">口服 100 mg · 健康成人 · 归一化浓度场</p>
+    </div>
+    <div class="live"><i></i>实时模拟中</div>
+  </div>
+
+  <div class="bodywrap">
+    <svg id="bodySvg" viewBox="0 0 320 500" aria-label="人体药物分布可视化">
+      <defs>
+        <radialGradient id="halo"><stop offset="0" stop-color="#00D4FF" stop-opacity=".30"/><stop offset="1" stop-color="#00D4FF" stop-opacity="0"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- scan lines -->
+      <g opacity=".35">
+        <path class="ring" d="M160 20v460"/>
+        <path class="ring" d="M40 130h240M40 250h240M40 370h240"/>
+        <circle class="ring" cx="160" cy="250" r="120"/>
+        <circle class="ring" cx="160" cy="250" r="160" stroke-dasharray="2 6"/>
+      </g>
+      <!-- body silhouette -->
+      <g fill="rgba(0,212,255,.035)" stroke="#2A3B5C" stroke-width="1.4">
+        <ellipse cx="160" cy="58" rx="31" ry="39"/>
+        <path d="M148 94h24v16h-24z"/>
+        <path d="M122 110 Q160 100 198 110 L188 272 Q160 282 132 272 Z"/>
+        <path d="M122 114 L96 122 L78 244 L94 248 L112 160 Z"/>
+        <path d="M198 114 L224 122 L242 244 L226 248 L208 160 Z"/>
+        <path d="M134 274 L130 430 L150 432 L158 288 Z"/>
+        <path d="M186 274 L190 430 L170 432 L162 288 Z"/>
+      </g>
+      <!-- dosing point -->
+      <g id="dosePoint"><circle cx="160" cy="228" r="14" fill="url(#halo)"/>
+        <circle cx="160" cy="228" r="4" fill="#00D4FF" opacity=".9"/></g>
+      <!-- organs (filled by JS) -->
+      <g id="organs"></g>
+      <!-- particles -->
+      <g id="particles"></g>
+      <!-- caption -->
+      <text x="12" y="486" class="axis">PBPK VISUAL SHELL  ·  CONCENTRATION FIELD</text>
+      <text x="308" y="486" class="axis" text-anchor="end" id="tClock">t = 0.0 h</text>
+    </svg>
+  </div>
+
+  <div class="vfoot">
+    <div class="micro"><span>器官峰值浓度</span><b class="c" id="mPeak">—</b></div>
+    <div class="micro"><span>达峰时间 Tmax</span><b id="mTmax">—</b></div>
+    <div class="micro"><span>暴露量 AUC</span><b id="mAuc">—</b></div>
+  </div>
+</section>
+
+<!-- ============ RIGHT ============ -->
+<aside class="panel">
+  <div class="ptitle"><i></i>模拟结果<small>OUTPUT</small></div>
+
+  <div class="sec">
+    <h3>药代动力学指标</h3>
+    <div class="kpis">
+      <div class="kpi"><span>Cmax 峰浓度</span><b id="kCmax">—</b></div>
+      <div class="kpi"><span>Tmax 达峰时间</span><b id="kTmax">—</b></div>
+      <div class="kpi"><span>AUC₀₋∞</span><b id="kAuc">—</b></div>
+      <div class="kpi"><span>有效半衰期</span><b id="kTh">—</b></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3>血药浓度 – 时间曲线</h3>
+    <svg class="chart" id="pkChart" viewBox="0 0 320 172"></svg>
+  </div>
+
+  <div class="sec">
+    <h3>器官分布（相对峰浓度）</h3>
+    <div id="organBars"></div>
+  </div>
+
+  <div class="sec">
+    <h3>毒性 PD 可视化层</h3>
+    <div id="toxList"></div>
+  </div>
+
+  <div class="sec">
+    <h3>成药性评估</h3>
+    <div class="adme" id="adme"></div>
+    <div style="font-size:9px;color:#5E7191;margin-top:7px">靶点活性 / 细胞毒性 / CMC 合成难度：需外部数据输入</div>
+  </div>
+
+  <div class="disc">
+    <b>演示声明：</b>本工具为交互式原型，PK 计算采用简化房室模型，毒性评分是演示性启发式规则，<b style="color:#FFB020">不可用于临床决策或监管申报</b>。真实场景需对接 PK-Sim / MoBi 等经验证的 PBPK 引擎。
+  </div>
+</aside>
+</main>
+
+<footer>
+  <span><b>试药软甲</b> · 免费开源可视化外壳</span>
+  <span>内核理念参考：<b>OSP / PK-Sim V12</b> · <b>FDA / NMPA</b> 认可 PBPK 框架</span>
+  <span>商业模式参考：<b>软件免费 → 培训 / 咨询 / 模型定制 / 企业赞助</b></span>
+  <span class="right">科研演示用途 · 2026</span>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- state ---------- */
+var S={route:"oral",pop:"healthy",herg:false,curve:null,organs:null,cmax:0,tmax:0,auc:0,th:6};
+
+var ORGANS=[
+  {k:"brain", n:"脑",   x:160,y:52,  r:13, w:.07, c:"#A78BFA", lx:192,ly:50},
+  {k:"lung",  n:"肺",   x:160,y:150, r:21, w:.10, c:"#60A5FA", lx:206,ly:140},
+  {k:"heart", n:"心",   x:150,y:166, r:10, w:.12, c:"#FF5C78", lx:110,ly:170},
+  {k:"liver", n:"肝",   x:132,y:203, r:19, w:.32, c:"#FFB020", lx:88, ly:205},
+  {k:"gut",   n:"胃肠", x:162,y:226, r:17, w:.10, c:"#34D399", lx:216,ly:228},
+  {k:"kidney",n:"肾",   x:176,y:238, r:11, w:.29, c:"#00D4FF",lx:214,ly:252}
+];
+var POP={
+  healthy:  {th:1,   vd:1,   cl:1},
+  elderly:  {th:1.39,vd:1.08,cl:.72},
+  renal:    {th:1.79,vd:1.02,cl:.56},
+  pediatric:{th:.71, vd:.62, cl:1.25}
+};
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function fmt(v,d){return v.toFixed(d===undefined?2:d)}
+function el(tag,attrs){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+
+/* ---------- build organ svg ---------- */
+(function buildOrgans(){
+  var g=$("organs");
+  ORGANS.forEach(function(o){
+    var halo=el("circle",{cx:o.x,cy:o.y,r:o.r*2.1,fill:o.c,opacity:.05,class:"organ-hit"});
+    var core=el("circle",{cx:o.x,cy:o.y,r:o.r,fill:o.c,"fill-opacity":.18,stroke:o.c,"stroke-width":1.1,class:"organ-hit"});
+    var lab=el("text",{x:o.lx,y:o.ly,class:"organ-label"});lab.textContent=o.n;
+    var val=el("text",{x:o.lx,y:o.ly+11,class:"organ-val"});val.textContent="0%";
+    g.appendChild(halo);g.appendChild(core);g.appendChild(lab);g.appendChild(val);
+    o._halo=halo;o._core=core;o._val=val;
+  });
+})();
+
+/* ---------- particle system ---------- */
+var P=[],MAXP=70;
+(function buildParticles(){
+  var g=$("particles");
+  for(var i=0;i<MAXP;i++){
+    var c=el("circle",{r:1.6,fill:"#00D4FF",opacity:0});
+    g.appendChild(c);P.push({el:c,on:false,p:0,sp:0,tx:0,ty:0,sx:0,sy:0,ph:0});
+  }
+})();
+function spawn(p){
+  var o=ORGANS[Math.floor(Math.random()*ORGANS.length)];
+  var iv=S.route==="iv";
+  p.sx=iv?236:162; p.sy=iv?190:226;
+  p.tx=o.x+(Math.random()-.5)*o.r*.8; p.ty=o.y+(Math.random()-.5)*o.r*.8;
+  p.p=0; p.sp=.005+Math.random()*.008; p.ph=Math.random()*6.28; p.on=true;
+  p.el.setAttribute("fill",o.c);
+}
+var clock=0,last=0;
+function tick(ts){
+  var dt=Math.min(50,ts-last||16);last=ts;clock+=dt*.0006;
+  if(S.curve){
+    $("tClock").textContent="t = "+fmt(clock%48,1)+" h";
+    var c=S.curve.cAt(clock%48)/Math.max(S.cmax,.0001);
+    $("dosePoint").setAttribute("opacity",(.35+.65*c).toFixed(2));
+  }
+  P.forEach(function(p){
+    if(!p.on){if(Math.random()<.06)spawn(p);return}
+    p.p+=p.sp*(dt/16);
+    if(p.p>=1){p.on=false;p.el.setAttribute("opacity",0);return}
+    var e=p.p*p.p*(3-2*p.p);
+    var wob=Math.sin(p.ph+p.p*9)*5*(1-e);
+    var x=p.sx+(p.tx-p.sx)*e+wob, y=p.sy+(p.ty-p.sy)*e+Math.cos(p.ph+p.p*7)*3*(1-e);
+    p.el.setAttribute("cx",x.toFixed(1));p.el.setAttribute("cy",y.toFixed(1));
+    p.el.setAttribute("opacity",(Math.sin(p.p*Math.PI)*.85).toFixed(2));
+    p.el.setAttribute("r",(1.2+Math.sin(p.p*Math.PI)*1.4).toFixed(1));
+  });
+  // organ breathing
+  ORGANS.forEach(function(o,i){
+    if(o._lv===undefined)return;
+    var b=1+Math.sin(clock*3+i)*.06;
+    o._core.setAttribute("r",(o.r*b).toFixed(1));
+  });
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- PK model ---------- */
+function simulate(){
+  var dose=+$("dose").value, bio=+$("bio").value/100;
+  var th0=+$("th").value, vd0=+$("vd").value, cv=+$("cv").value/100;
+  var pf=POP[S.pop], th=th0*pf.th, vd=vd0*pf.vd;
+  var F=S.route==="oral"?bio:1;
+  var ke=Math.LN2/th, ka=S.route==="oral"?1.15:60, cl=vd*ke;
+
+  var N=97, ts=[], cs=[], up=[], lo=[];
+  for(var i=0;i<N;i++){
+    var t=i*.5;
+    var c=S.route==="oral"
+      ? (F*dose/vd)*(ka/(ka-ke))*(Math.exp(-ke*t)-Math.exp(-ka*t))
+      : (dose/vd)*Math.exp(-ke*t);
+    ts.push(t);cs.push(c);up.push(c*(1+cv));lo.push(c*(1-cv));
+  }
+  var mi=0;cs.forEach(function(c,i){if(c>cs[mi])mi=i});
+  var cmax=cs[mi],tmax=ts[mi],auc=F*dose/cl;
+
+  S.curve={t:ts,c:cs,up:up,lo:lo,cAt:function(t){
+    if(S.route==="oral")return (F*dose/vd)*(ka/(ka-ke))*(Math.exp(-ke*t)-Math.exp(-ka*t));
+    return (dose/vd)*Math.exp(-ke*t);
+  }};
+  S.cmax=cmax;S.tmax=tmax;S.auc=auc;S.th=th;
+
+  var oc={};
+  ORGANS.forEach(function(o){
+    var adj=S.route==="oral"&&o.k==="gut"?1.7:(S.route==="iv"&&o.k==="liver"?1.15:1);
+    oc[o.k]=clamp(cmax*o.w*adj/.32,0,cmax);
+  });
+  S.organs=oc;
+
+  /* header + KPI */
+  var nm=$("drugName").value.trim()||"Compounds-X";
+  $("vtitle").textContent=nm+" · 器官药物浓度分布";
+  $("vsub").textContent=(S.route==="oral"?"口服":"静脉推注")+" "+dose+" mg · "
+    +({healthy:"健康成人",elderly:"老年人",renal:"肾损伤",pediatric:"儿童"})[S.pop]
+    +" · F="+(F*100).toFixed(0)+"% · 归一化浓度场";
+  $("kCmax").innerHTML=fmt(cmax)+"<small>mg/L</small>";
+  $("kTmax").innerHTML=fmt(tmax,1)+"<small>h</small>";
+  $("kAuc").innerHTML=fmt(auc,1)+"<small>mg·h/L</small>";
+  $("kTh").innerHTML=fmt(th,1)+"<small>h</small>";
+  $("mPeak").textContent=fmt(cmax*.32,2);
+  $("mTmax").textContent=fmt(tmax,1)+" h";
+  $("mAuc").textContent=fmt(auc,0);
+
+  renderChart();
+  renderOrgans();
+  renderTox(cmax,dose,cl,pf);
+  renderADME(F,vd,th,cl,pf);
+}
+
+/* ---------- PK chart ---------- */
+function renderChart(){
+  var C=S.curve,w=320,h=172,L=30,R=8,T=12,B=22;
+  var xmax=48,ymax=Math.max.apply(null,C.up)*1.12||1;
+  var X=function(t){return L+(xmax-L-R)*t/xmax};
+  var Y=function(c){return h-B-(h-B-T)*c/ymax};
+  var s="";
+  for(var i=0;i<=4;i++){
+    var yy=T+(h-B-T)*i/4;
+    s+='<line class="grid" x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(w-R)+'" y2="'+yy.toFixed(1)+'"/>';
+    s+='<text class="axis" x="'+(L-4)+'" y="'+(yy+3)+'" text-anchor="end">'+(ymax*(1-i/4)).toFixed(1)+'</text>';
+  }
+  for(var t=0;t<=48;t+=12){
+    s+='<text class="axis" x="'+X(t).toFixed(1)+'" y="'+(h-7)+'" text-anchor="middle">'+t+'h</text>';
+  }
+  var upPath=C.t.map(function(t,i){return (i?"L":"M")+X(t).toFixed(1)+","+Y(C.up[i]).toFixed(1)}).join(" ");
+  var loPath=C.t.slice().reverse().map(function(t,j){
+    var i=C.t.length-1-j;return "L"+X(t).toFixed(1)+","+Y(C.lo[i]).toFixed(1)}).join(" ");
+  s+='<path d="'+upPath+" "+loPath+' Z" fill="#00D4FF" opacity=".10"/>';
+  var line=C.t.map(function(t,i){return (i?"L":"M")+X(t).toFixed(1)+","+Y(C.c[i]).toFixed(1)}).join(" ");
+  s+='<path d="'+line+'" fill="none" stroke="#00D4FF" stroke-width="2" filter="url(#glow)"/>';
+  var cx=X(S.tmax),cy=Y(S.cmax);
+  s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="3.6" fill="#00D4FF" stroke="#071019" stroke-width="1.5"/>';
+  s+='<text class="axis" x="'+(cx+7).toFixed(1)+'" y="'+(cy-5).toFixed(1)+'" fill="#00D4FF">Cmax '+fmt(S.cmax)+'</text>';
+  s+='<text class="axis" x="'+L+'" y="10">mg/L</text>';
+  $("pkChart").innerHTML=s;
+}
+
+/* ---------- organ rendering ---------- */
+function renderOrgans(){
+  var box=$("organBars"),html="";
+  ORGANS.forEach(function(o){
+    var v=S.organs[o.k],pct=clamp(v/Math.max(S.cmax,.0001)*100,0,100);
+    o._lv=pct/100;
+    o._halo.setAttribute("opacity",(.03+pct/100*.22).toFixed(3));
+    o._halo.setAttribute("r",(o.r*(1.6+pct/100*.9)).toFixed(1));
+    o._core.setAttribute("fill-opacity",(.12+pct/100*.55).toFixed(3));
+    o._val.textContent=fmt(pct,0)+"%";
+    html+='<div class="orow"><span>'+o.n+'</span><div class="bar"><i style="width:'+pct.toFixed(1)
+      +'%;background:'+o.c+'"></i></div><span>'+fmt(v,2)+'</span></div>';
+  });
+  box.innerHTML=html;
+}
+
+/* ---------- toxicity ---------- */
+function renderTox(cmax,dose,cl,pf){
+  var scale=cmax/20/Math.sqrt(Math.max(pf.cl,.2));
+  var items=[
+    {n:"肝毒性",v:clamp(scale*S.organs.liver/S.organs.liver*46,0,100),c:"#FFB020"},
+    {n:"肾毒性",v:clamp(scale*62,0,100),c:"#FF5C78"},
+    {n:"QT 延长",v:clamp(scale*(S.herg?2.5:1)*34,0,100),c:"#A78BFA"}
+  ];
+  $("toxList").innerHTML=items.map(function(t){
+    var v=t.v,lv=v<25?"低":v<60?"中":"高",lc=v<25?"#00E5A0":v<60?"#FFB020":"#FF5C78";
+    return '<div class="tox"><span class="nm">'+t.n+'</span><div class="bar"><i style="width:'
+      +v.toFixed(1)+'%;background:'+t.c+'"></i></div><span class="lv" style="color:'+lc+'">'+lv+'</span></div>';
+  }).join("");
+}
+
+/* ---------- ADME ---------- */
+function renderADME(F,vd,th,cl,pf){
+  var abs=clamp(F*100,0,100);
+  var dist=clamp(100-Math.abs(vd-60)/1.6,20,100);
+  var metab=clamp(100-Math.abs(th-8)*5,20,100);
+  var exc=clamp(cl*55,20,100);
+  function row(n,v){return '<div>'+n+' <em>'+fmt(v,0)+' / 100</em><div class="bar" style="margin-top:3px"><i style="width:'
+    +v.toFixed(0)+'%;background:#00D4FF"></i></div></div>'}
+  $("adme").innerHTML=row("吸收 A",abs)+row("分布 D",dist)+row("代谢 M",metab)+row("排泄 E",exc)
+    +'<div class="na">靶点活性 <em>外部输入</em></div>'
+    +'<div class="na">细胞毒性 <em>外部输入</em></div>'
+    +'<div class="na">CMC 难度 <em>外部输入</em></div>';
+}
+
+/* ---------- events ---------- */
+function bindRange(id,label,fmtFn){
+  $(id).addEventListener("input",function(){$(label).textContent=fmtFn(this.value)});
+}
+bindRange("dose","doseV",function(v){return v+" mg"});
+bindRange("bio","bioV",function(v){return v+"%"});
+bindRange("th","thV",function(v){return (+v).toFixed(1)+" h"});
+bindRange("vd","vdV",function(v){return v+" L"});
+bindRange("cv","cvV",function(v){return v+"%"});
+["dose","bio","th","vd","cv"].forEach(function(id){$(id).addEventListener("change",simulate)});
+$("run").addEventListener("click",simulate);
+
+$("route").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});
+  S.route=b.dataset.v;$("bioWrap").style.opacity=S.route==="iv"?" .35":"1";
+  $("bio").disabled=S.route==="iv";simulate();
+});
+$("pops").addEventListener("click",function(e){
+  var b=e.target.closest(".pop");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});
+  S.pop=b.dataset.v;simulate();
+});
+$("herg").addEventListener("change",function(){S.herg=this.checked;simulate()});
+
+simulate();
+})();
+</script>
+</body>
+</html>
